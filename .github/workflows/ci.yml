@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned dev tools
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m pip install --no-deps -e .
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Typecheck
+        run: mypy
+      - name: Tests
+        run: pytest -q
+      - name: Dry run on sample data (exit 3 is expected: sample has data failures)
+        run: |
+          set +e
+          market-research-bot sample_data --dry-run
+          test $? -eq 3
