@@ -24,7 +24,7 @@ jobs:
         run: mypy
       - name: Tests
         run: pytest -q
-      - name: Dry run on sample data (exit 3 is expected: sample has data failures)
+      - name: "Dry run on sample data (exit 3 is expected, the sample has data failures)"
         run: |
           set +e
           market-research-bot sample_data --dry-run
